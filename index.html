@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitFlow | Workout & Nutrition Plans</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .nav-link { transition: all 0.2s; cursor: pointer; }
+        .content-section { display: none; }
+        .content-section.active { display: block; }
+        .plan-card { transition: transform 0.2s; }
+        .plan-card:hover { transform: translateY(-4px); }
+        
+        /* Modal Styles */
+        #bmi-modal { transition: opacity 0.3s ease; }
+        .modal-overlay { background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px); }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+    <nav class="sticky top-0 z-50 glass border-b border-gray-200 py-4 px-6 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <div class="bg-indigo-600 p-2 rounded-lg">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+            <span class="text-xl font-bold tracking-tight">FitFlow</span>
+        </div>
+        <div class="hidden md:flex gap-8 font-medium text-gray-600">
+            <a onclick="showSection('dashboard')" id="nav-dashboard" class="nav-link text-indigo-600">Dashboard</a>
+            <a onclick="showSection('workouts')" id="nav-workouts" class="nav-link hover:text-indigo-600">Workouts</a>
+            <a onclick="showSection('nutrition')" id="nav-nutrition" class="nav-link hover:text-indigo-600">Nutrition</a>
+            <a onclick="showSection('community')" id="nav-community" class="nav-link hover:text-indigo-600">Community</a>
+        </div>
+        <button onclick="toggleBMIModal()" class="bg-indigo-600 text-white px-5 py-2 rounded-full font-semibold hover:bg-indigo-700 transition shadow-md shadow-indigo-200">
+            BMI Calculator
+        </button>
+    </nav>
+
+    <div id="bmi-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="modal-overlay absolute inset-0" onclick="toggleBMIModal()"></div>
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full relative z-10 shadow-2xl">
+            <h2 class="text-2xl font-bold mb-2">BMI Calculator</h2>
+            <p class="text-gray-500 text-sm mb-6">Enter your details to check your status.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Weight (kg)</label>
+                    <input type="number" id="bmi-weight" placeholder="e.g. 75" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Height (cm)</label>
+                    <input type="number" id="bmi-height" placeholder="e.g. 180" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none">
+                </div>
+                <button onclick="calculateBMI()" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition">Calculate BMI</button>
+            </div>
+
+            <div id="bmi-result-box" class="hidden mt-6 p-4 rounded-2xl text-center">
+                <p class="text-sm font-medium uppercase tracking-wider text-gray-500">Your Score</p>
+                <h3 id="bmi-score" class="text-4xl font-black my-1">--</h3>
+                <p id="bmi-status" class="font-bold text-lg"></p>
+            </div>
+
+            <button onclick="toggleBMIModal()" class="mt-4 w-full text-gray-400 text-sm hover:text-gray-600">Close</button>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto p-6">
+        <section id="dashboard" class="content-section active">
+            <header class="mb-8">
+                <h1 class="text-3xl font-bold">Welcome back, Alex! 👋</h1>
+                <p class="text-gray-500">Your current plans are active. Here is your daily overview.</p>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <p class="text-gray-500 text-sm font-medium">Steps Today</p>
+                    <h3 class="text-2xl font-bold mt-1">8,432</h3>
+                    <div class="w-full bg-gray-100 h-2 rounded-full mt-4">
+                        <div class="bg-emerald-500 h-2 rounded-full" style="width: 84%"></div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <p class="text-gray-500 text-sm font-medium">Calories Burned</p>
+                    <h3 class="text-2xl font-bold mt-1">1,240 <span class="text-sm font-normal text-gray-400">kcal</span></h3>
+                    <div class="w-full bg-gray-100 h-2 rounded-full mt-4">
+                        <div class="bg-orange-500 h-2 rounded-full" style="width: 65%"></div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <p class="text-gray-500 text-sm font-medium">Sleep Duration</p>
+                    <h3 class="text-2xl font-bold mt-1">7h 20m</h3>
+                    <div class="w-full bg-gray-100 h-2 rounded-full mt-4">
+                        <div class="bg-indigo-500 h-2 rounded-full" style="width: 90%"></div>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <p class="text-gray-500 text-sm font-medium">Avg Heart Rate</p>
+                    <h3 class="text-2xl font-bold mt-1 text-rose-500">72 <span class="text-sm font-normal text-gray-400">bpm</span></h3>
+                    <div class="flex items-end h-8 gap-1 mt-2">
+                        <div class="bg-rose-100 w-full h-4 rounded-t"></div>
+                        <div class="bg-rose-200 w-full h-6 rounded-t"></div>
+                        <div class="bg-rose-400 w-full h-8 rounded-t"></div>
+                        <div class="bg-rose-300 w-full h-5 rounded-t"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                    <h3 class="text-xl font-bold mb-6">Weight Progress</h3>
+                    <canvas id="weightChart" height="120"></canvas>
+                </div>
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                    <h3 class="text-xl font-bold mb-6">Active Plans</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-100">
+                            <p class="font-bold text-indigo-900">Hypertrophy V2</p>
+                            <p class="text-sm text-indigo-700">Strength • Day 14/30</p>
+                        </div>
+                        <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                            <p class="font-bold text-emerald-900">Clean Bulk Guide</p>
+                            <p class="text-sm text-emerald-700">Nutrition • Week 3</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="workouts" class="content-section">
+            <div id="workout-list">
+                <header class="mb-8">
+                    <h1 class="text-3xl font-bold">Workout Plans</h1>
+                    <p class="text-gray-500">Select a plan to view the full routine.</p>
+                </header>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm plan-card">
+                        <div class="h-40 bg-indigo-100 rounded-xl mb-4 flex items-center justify-center text-indigo-500 font-bold text-xl">Power Hypertrophy</div>
+                        <h3 class="font-bold text-lg">Push / Pull / Legs</h3>
+                        <p class="text-sm text-gray-500 mb-6">6 Days/Week • Muscle Growth</p>
+                        <button onclick="showWorkoutDetail('ppl')" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition">View Plan</button>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm plan-card">
+                        <div class="h-40 bg-emerald-100 rounded-xl mb-4 flex items-center justify-center text-emerald-500 font-bold text-xl">Fat Loss Core</div>
+                        <h3 class="font-bold text-lg">HIIT & Abs Focus</h3>
+                        <p class="text-sm text-gray-500 mb-6">4 Days/Week • Weight Loss</p>
+                        <button onclick="showWorkoutDetail('hiit')" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-semibold hover:bg-indigo-700 transition">View Plan</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="workout-detail" class="hidden">
+                <button onclick="hideWorkoutDetail()" class="mb-6 text-indigo-600 font-medium flex items-center gap-2">← Back to Plans</button>
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                    <h2 id="workout-title" class="text-3xl font-bold mb-2"></h2>
+                    <p id="workout-desc" class="text-gray-500 mb-8"></p>
+                    <div class="space-y-4" id="exercise-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="nutrition" class="content-section">
+            <div id="nutrition-list">
+                <header class="mb-8">
+                    <h1 class="text-3xl font-bold">Diet & Food Plans</h1>
+                    <p class="text-gray-500">Fuel your body with science-backed nutrition.</p>
+                </header>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex gap-6">
+                        <div class="w-32 h-32 bg-orange-100 rounded-2xl flex-shrink-0 flex items-center justify-center text-orange-500 text-3xl">🥩</div>
+                        <div>
+                            <h3 class="font-bold text-xl mb-1">Clean Bulk Plan</h3>
+                            <p class="text-sm text-gray-500 mb-4">High protein, moderate carbs for muscle growth.</p>
+                            <button onclick="showNutritionDetail('bulk')" class="text-indigo-600 font-bold hover:underline">Open Diet Plan →</button>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex gap-6">
+                        <div class="w-32 h-32 bg-green-100 rounded-2xl flex-shrink-0 flex items-center justify-center text-green-500 text-3xl">🥗</div>
+                        <div>
+                            <h3 class="font-bold text-xl mb-1">Vegetarian Lean</h3>
+                            <p class="text-sm text-gray-500 mb-4">Plant-based plan for staying lean and energized.</p>
+                            <button onclick="showNutritionDetail('veg')" class="text-indigo-600 font-bold hover:underline">Open Diet Plan →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="nutrition-detail" class="hidden">
+                <button onclick="hideNutritionDetail()" class="mb-6 text-indigo-600 font-medium flex items-center gap-2">← Back to Diets</button>
+                <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                    <h2 id="diet-title" class="text-3xl font-bold mb-6"></h2>
+                    <div class="grid md:grid-cols-3 gap-6" id="meal-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="community" class="content-section">
+            <header class="mb-8">
+                <h1 class="text-3xl font-bold">Community Feed</h1>
+                <p class="text-gray-500">Join the discussion with other FitFlow athletes.</p>
+            </header>
+            <div class="bg-white p-12 rounded-3xl border border-dashed border-gray-300 text-center">
+                <p class="text-gray-500">Feed is being updated. Check back soon!</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // BMI LOGIC
+        function toggleBMIModal() {
+            const modal = document.getElementById('bmi-modal');
+            modal.classList.toggle('hidden');
+            // Clear inputs and results when closing
+            if (modal.classList.contains('hidden')) {
+                document.getElementById('bmi-weight').value = '';
+                document.getElementById('bmi-height').value = '';
+                document.getElementById('bmi-result-box').classList.add('hidden');
+            }
+        }
+
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('bmi-weight').value);
+            const heightCm = parseFloat(document.getElementById('bmi-height').value);
+            
+            if (!weight || !heightCm) {
+                alert("Please enter both weight and height!");
+                return;
+            }
+
+            const heightM = heightCm / 100;
+            const bmi = (weight / (heightM * heightM)).toFixed(1);
+            
+            const resultBox = document.getElementById('bmi-result-box');
+            const scoreDisplay = document.getElementById('bmi-score');
+            const statusDisplay = document.getElementById('bmi-status');
+
+            scoreDisplay.innerText = bmi;
+            resultBox.classList.remove('hidden');
+
+            // Category logic
+            if (bmi < 18.5) {
+                statusDisplay.innerText = "Underweight";
+                statusDisplay.className = "font-bold text-lg text-blue-500";
+                resultBox.className = "mt-6 p-4 rounded-2xl text-center bg-blue-50 border border-blue-100";
+            } else if (bmi < 25) {
+                statusDisplay.innerText = "Normal Weight";
+                statusDisplay.className = "font-bold text-lg text-emerald-500";
+                resultBox.className = "mt-6 p-4 rounded-2xl text-center bg-emerald-50 border border-emerald-100";
+            } else if (bmi < 30) {
+                statusDisplay.innerText = "Overweight";
+                statusDisplay.className = "font-bold text-lg text-orange-500";
+                resultBox.className = "mt-6 p-4 rounded-2xl text-center bg-orange-50 border border-orange-100";
+            } else {
+                statusDisplay.innerText = "Obese";
+                statusDisplay.className = "font-bold text-lg text-rose-500";
+                resultBox.className = "mt-6 p-4 rounded-2xl text-center bg-rose-50 border border-rose-100";
+            }
+        }
+
+        // WORKOUT & NUTRITION DATA (from previous version)
+        const workoutData = {
+            'ppl': { title: 'Push / Pull / Legs (PPL)', desc: 'The ultimate hypertrophy split for serious lifters.', exercises: [{ name: 'Barbell Bench Press', sets: '4 Sets', reps: '8-10 Reps' }, { name: 'Overhead Press', sets: '3 Sets', reps: '10-12 Reps' }, { name: 'Incline Dumbbell Fly', sets: '3 Sets', reps: '15 Reps' }, { name: 'Triceps Pushdowns', sets: '4 Sets', reps: '12-15 Reps' }] },
+            'hiit': { title: 'HIIT & Abs Focus', desc: 'High intensity interval training to maximize calorie burn.', exercises: [{ name: 'Burpees', sets: '5 Rounds', reps: '45 Seconds' }, { name: 'Mountain Climbers', sets: '5 Rounds', reps: '45 Seconds' }, { name: 'Plank', sets: '3 Rounds', reps: '1 Minute' }, { name: 'Hanging Leg Raises', sets: '3 Sets', reps: '15 Reps' }] }
+        };
+
+        const nutritionData = {
+            'bulk': { title: 'Clean Bulk Plan', meals: [{ time: 'Breakfast', food: '6 Egg Whites, 1 cup Oats, 1 Banana' }, { time: 'Lunch', food: '200g Grilled Chicken, 150g Brown Rice, Broccoli' }, { time: 'Dinner', food: '200g Salmon, Sweet Potato, Asparagus' }] },
+            'veg': { title: 'Vegetarian Lean Plan', meals: [{ time: 'Breakfast', food: 'Greek Yogurt with Berries and Chia Seeds' }, { time: 'Lunch', food: 'Tofu Stir-fry with Quinoa and Mixed Veggies' }, { time: 'Dinner', food: 'Lentil Pasta with Spinach and Pesto' }] }
+        };
+
+        // UI LOGIC
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.querySelectorAll('.nav-link').forEach(l => {
+                l.classList.remove('text-indigo-600');
+                l.classList.add('text-gray-600');
+            });
+            document.getElementById('nav-' + sectionId).classList.add('text-indigo-600');
+            hideWorkoutDetail(); hideNutritionDetail();
+        }
+
+        function showWorkoutDetail(id) {
+            const data = workoutData[id];
+            document.getElementById('workout-list').classList.add('hidden');
+            document.getElementById('workout-detail').classList.remove('hidden');
+            document.getElementById('workout-title').innerText = data.title;
+            document.getElementById('workout-desc').innerText = data.desc;
+            document.getElementById('exercise-list').innerHTML = data.exercises.map(ex => `<div class="flex justify-between items-center p-4 bg-gray-50 rounded-xl"><span class="font-bold text-gray-800">${ex.name}</span><span class="text-indigo-600 font-medium">${ex.sets} • ${ex.reps}</span></div>`).join('');
+        }
+
+        function hideWorkoutDetail() {
+            document.getElementById('workout-list').classList.remove('hidden');
+            document.getElementById('workout-detail').classList.add('hidden');
+        }
+
+        function showNutritionDetail(id) {
+            const data = nutritionData[id];
+            document.getElementById('nutrition-list').classList.add('hidden');
+            document.getElementById('nutrition-detail').classList.remove('hidden');
+            document.getElementById('diet-title').innerText = data.title;
+            document.getElementById('meal-list').innerHTML = data.meals.map(m => `<div class="p-6 bg-gray-50 rounded-2xl border border-gray-100"><p class="text-indigo-600 font-bold text-sm uppercase tracking-wider mb-2">${m.time}</p><p class="text-gray-800 font-medium">${m.food}</p></div>`).join('');
+        }
+
+        function hideNutritionDetail() {
+            document.getElementById('nutrition-list').classList.remove('hidden');
+            document.getElementById('nutrition-detail').classList.add('hidden');
+        }
+
+        // WEIGHT CHART
+        const ctx = document.getElementById('weightChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Weight (kg)',
+                    data: [82, 80.5, 79.2, 78.8, 77.5, 76.2],
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#4f46e5'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: false, grid: { display: false } }, x: { grid: { display: false } } }
+            }
+        });
+    </script>
+</body> 
+</html>
